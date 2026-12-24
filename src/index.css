@@ -84,27 +84,28 @@
   html[data-theme="dark"] {
     color-scheme: dark;
 
-    --color-ink: #f1f5f9;
-    --color-ink-soft: #cbd5e1;
-    --color-on-ink: #0f141e;
-    --color-brand: #05080e;
-    --color-canvas: #0b0f17;
-    --color-surface: #141b28;
-    --color-desk: #0b0f17;
-    --color-line: #263144;
-    --color-line-strong: #3d4b63;
-    --color-body: #cbd5e1;
-    --color-muted: #94a3b8;
+    /* Grafite neutro com tinta creme: o "papel" do tema claro, à noite. */
+    --color-ink: #f0ebe1;
+    --color-ink-soft: #d9d3c6;
+    --color-on-ink: #1a1a1b;
+    --color-brand: #0e0e0f;
+    --color-canvas: #161617;
+    --color-surface: #202022;
+    --color-desk: #161617;
+    --color-line: #333236;
+    --color-line-strong: #4e4d53;
+    --color-body: #cfcac1;
+    --color-muted: #a09b93;
 
-    --color-found-bg: #0c2a22;
-    --color-found-text: #6ee7b7;
-    --color-found-border: #1b5442;
-    --color-missing-bg: #2f1519;
-    --color-missing-text: #fca5a5;
-    --color-missing-border: #6b262d;
-    --color-warn-bg: #2b200c;
-    --color-warn-text: #fcd34d;
-    --color-warn-border: #5f4714;
+    --color-found-bg: #18291f;
+    --color-found-text: #86d9a8;
+    --color-found-border: #2c4d3a;
+    --color-missing-bg: #321b1b;
+    --color-missing-text: #f2a39b;
+    --color-missing-border: #5f3130;
+    --color-warn-bg: #2e2514;
+    --color-warn-text: #ebc477;
+    --color-warn-border: #574522;
   }
   html {
     -webkit-font-smoothing: antialiased;
@@ -130,7 +131,66 @@
   }
 }
 
+/* Troca de tema: ver applyTheme (src/utils/theme.ts) e useTheme. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+::view-transition {
+  pointer-events: none;
+}
+/* Página, interruptor e botão deslizante: mesma duração e mesma curva. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 450ms;
+  animation-timing-function: ease-in-out;
+}
+
+/*
+  Barras de rolagem: pílula fina na cor das bordas, sem setas e sem trilho. No toque, ficam as do
+  próprio aparelho, que já somem sozinhas.
+*/
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  /* Respiro para a pílula não encostar nos cantos arredondados dos campos. */
+  textarea::-webkit-scrollbar-track {
+    margin-block: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: var(--color-line-strong);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-muted);
+  }
+}
+/* Firefox não tem ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

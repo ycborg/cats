@@ -53,7 +53,7 @@ export function Header() {
       <div className="bg-brand text-white">
         <div className="mx-auto flex max-w-[1440px] items-start gap-3 px-4 py-3 sm:items-center sm:px-6 lg:px-8">
           <Scale className="mt-0.5 size-4 shrink-0 sm:mt-0" aria-hidden="true" />
-          <p className="text-[13px] leading-relaxed text-slate-200">
+          <p className="text-[13px] leading-relaxed text-white/85">
             <strong className="font-semibold text-white">Diretriz ética: </strong>O CATS aprimora a semântica e a clareza das suas
             qualificações reais, mas <strong className="font-semibold text-white">NUNCA</strong> inventa competências, cargos ou
             experiências que você não possui.

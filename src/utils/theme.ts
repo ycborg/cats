@@ -28,6 +28,16 @@ export function saveTheme(theme: Theme): void {
 
 export const currentTheme = (): Theme => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
-export function applyTheme(theme: Theme): void {
-  document.documentElement.dataset.theme = theme;
+/**
+ * Troca o tema com as animações de cor desligadas. Sem isso, o que tem animação de hover (abas,
+ * botões) mudaria de cor depois do resto da página. `render` atualiza a interface no mesmo instante.
+ */
+export function applyTheme(theme: Theme, render?: () => void): void {
+  const root = document.documentElement;
+  root.classList.add('theme-switching');
+  root.dataset.theme = theme;
+  render?.();
+  // Ler a altura obriga o navegador a aplicar as cores novas antes de religar as animações.
+  void document.body.offsetHeight;
+  root.classList.remove('theme-switching');
 }
