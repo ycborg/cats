@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { Briefcase, Check, Eraser, LoaderCircle, ScanSearch, UserRound } from 'lucide-react';
-import type { CSSProperties, DragEvent, KeyboardEvent, PointerEvent, ReactNode, RefObject } from 'react';
+import type { CSSProperties, DragEvent, FocusEvent, ReactNode, RefObject } from 'react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { countWords } from '../utils/textProcessing';
 import type { SampleId } from '../utils/sampleData';
@@ -11,13 +11,13 @@ import { SampleMenu } from './SampleMenu';
 
 const MIN_CHARS = 40;
 
-/** Proporção do espaço ocupada pela vaga; o currículo fica com o restante. */
-const DEFAULT_SPLIT = 0.5;
-const MIN_SPLIT = 0.2;
-const MAX_SPLIT = 0.8;
-const KEYBOARD_STEP = 0.05;
+/**
+ * Coluna fixa (desktop): os dois campos dividem a altura. O campo em uso cresce para esta fração
+ * e o outro encolhe; sem nenhum em uso, ficam meio a meio.
+ */
+const FOCUSED_SHARE = 0.65;
 
-const clampSplit = (value: number): number => Math.min(MAX_SPLIT, Math.max(MIN_SPLIT, value));
+type FieldId = 'job' | 'resume';
 
 interface TextFieldProps {
   id: string;
@@ -36,6 +36,8 @@ interface TextFieldProps {
   emptyAction?: ReactNode;
   /** Quando definido, o card aceita arrastar e soltar um arquivo. */
   onFileDrop?: (files: File[]) => void;
+  /** O foco entrou no card (campo ou botões dele) ou saiu de vez. */
+  onActiveChange?: (active: boolean) => void;
   onChange: (value: string) => void;
 }
 
@@ -79,6 +81,7 @@ function TextField({
   style,
   emptyAction,
   onFileDrop,
+  onActiveChange,
   onChange,
 }: TextFieldProps) {
   const chars = value.length;
@@ -114,12 +117,19 @@ function TextField({
     <div
       style={style}
       {...dropHandlers}
-      className={`relative rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(15,20,30,0.04)] ${
-        fitted ? 'flex min-h-[150px] flex-col short:p-4' : ''
+      onFocus={() => onActiveChange?.(true)}
+      onBlur={(event: FocusEvent<HTMLDivElement>) => {
+        // Foco indo para outro elemento do mesmo card (ex.: botão Importar) não conta como saída.
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onActiveChange?.(false);
+      }}
+      className={`relative rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(15,20,30,0.04)] ${
+        fitted
+          ? 'flex min-h-[150px] flex-col transition-[flex-grow] duration-300 ease-out motion-reduce:transition-none short:p-4'
+          : ''
       }`}
     >
       {dragActive && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-ink/40 bg-white/90 text-sm font-medium text-ink">
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-ink/40 bg-surface/90 text-sm font-medium text-ink">
           Solte o arquivo para importar (PDF, DOCX ou TXT)
         </div>
       )}
@@ -150,7 +160,7 @@ function TextField({
           placeholder={showEmptyAction ? undefined : placeholder}
           aria-describedby={`${id}-hint`}
           spellCheck={false}
-          className={`block w-full rounded-xl border border-line bg-canvas px-4 py-3 text-base leading-relaxed text-body transition-colors duration-200 placeholder:text-muted hover:border-slate-300 focus:border-ink focus:bg-white focus:ring-4 focus:ring-ink/10 focus:outline-none sm:text-sm ${
+          className={`block w-full rounded-xl border border-line bg-canvas px-4 py-3 text-base leading-relaxed text-body transition-colors duration-200 placeholder:text-muted hover:border-line-strong focus:border-ink focus:bg-surface focus:ring-4 focus:ring-ink/10 focus:outline-none sm:text-sm ${
             fitted ? 'min-h-0 flex-1 resize-none' : autoGrow ? 'resize-none overflow-hidden' : 'h-[260px] resize-y'
           } ${highlight ? 'animate-field-flash' : ''}`}
         />
@@ -166,70 +176,6 @@ function TextField({
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-interface SplitHandleProps {
-  split: number;
-  containerRef: RefObject<HTMLDivElement | null>;
-  onChange: (split: number) => void;
-}
-
-/** Barra entre os campos: arrastar redistribui a altura entre vaga e currículo. */
-function SplitHandle({ split, containerRef, onChange }: SplitHandleProps) {
-  const [dragging, setDragging] = useState(false);
-
-  const updateFromPointer = (clientY: number) => {
-    const rect = containerRef.current?.getBoundingClientRect();
-    if (rect && rect.height > 0) onChange(clampSplit((clientY - rect.top) / rect.height));
-  };
-
-  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    event.preventDefault();
-    event.currentTarget.setPointerCapture(event.pointerId);
-    setDragging(true);
-  };
-
-  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    if (dragging) updateFromPointer(event.clientY);
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const delta = { ArrowUp: -KEYBOARD_STEP, ArrowDown: KEYBOARD_STEP }[event.key];
-    if (delta !== undefined) {
-      event.preventDefault();
-      onChange(clampSplit(split + delta));
-    } else if (event.key === 'Home' || event.key === 'End') {
-      event.preventDefault();
-      onChange(event.key === 'Home' ? MIN_SPLIT : MAX_SPLIT);
-    }
-  };
-
-  return (
-    <div
-      role="separator"
-      aria-orientation="horizontal"
-      aria-label="Redimensionar campos de vaga e currículo"
-      aria-controls="job-description current-resume"
-      aria-valuemin={MIN_SPLIT * 100}
-      aria-valuemax={MAX_SPLIT * 100}
-      aria-valuenow={Math.round(split * 100)}
-      tabIndex={0}
-      title="Arraste para redimensionar · duplo clique para igualar"
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={() => setDragging(false)}
-      onPointerCancel={() => setDragging(false)}
-      onDoubleClick={() => onChange(DEFAULT_SPLIT)}
-      onKeyDown={handleKeyDown}
-      className="group flex h-5 shrink-0 cursor-row-resize touch-none items-center justify-center rounded-md focus-visible:ring-4 focus-visible:ring-ink/15 focus-visible:outline-none"
-    >
-      <span
-        className={`h-1.5 rounded-full transition-all duration-200 ${
-          dragging ? 'w-16 bg-ink' : 'w-10 bg-slate-300 group-hover:w-14 group-hover:bg-ink/60 group-focus-visible:bg-ink/60'
-        }`}
-      />
     </div>
   );
 }
@@ -273,8 +219,11 @@ export function InputSection({
   onAnalyze,
   stale,
 }: InputSectionProps) {
-  const fieldsRef = useRef<HTMLDivElement>(null);
-  const [split, setSplit] = useState(DEFAULT_SPLIT);
+  const [activeField, setActiveField] = useState<FieldId | null>(null);
+  const jobShare = activeField === 'job' ? FOCUSED_SHARE : activeField === 'resume' ? 1 - FOCUSED_SHARE : 0.5;
+  // Saída do foco só limpa se ainda for o campo ativo (ao trocar de campo, o outro já assumiu).
+  const trackActive = (field: FieldId) => (active: boolean) =>
+    setActiveField((current) => (active ? field : current === field ? null : current));
   const { importing, importFile } = useResumeImport(resumeText, onResumeChange, onResumeImported);
 
   const isReady = jobText.trim().length >= MIN_CHARS && resumeText.trim().length >= MIN_CHARS;
@@ -295,7 +244,7 @@ export function InputSection({
         <SampleMenu disabled={isAnalyzing} loaded={sampleLoaded} onSelect={onLoadSample} />
       </div>
 
-      <div ref={fieldsRef} className={fitted ? 'flex min-h-0 flex-1 flex-col' : 'flex flex-col gap-5'}>
+      <div className={fitted ? 'flex min-h-0 flex-1 flex-col gap-4' : 'flex flex-col gap-5'}>
         <TextField
           id="job-description"
           label="Descrição da Vaga"
@@ -306,11 +255,10 @@ export function InputSection({
           highlight={sampleLoaded}
           fitted={fitted}
           autoGrow={autoGrow}
-          style={fitted ? { flex: `${split} 1 0px` } : undefined}
+          style={fitted ? { flex: `${jobShare} 1 0px` } : undefined}
+          onActiveChange={trackActive('job')}
           onChange={onJobChange}
         />
-
-        {fitted && <SplitHandle split={split} containerRef={fieldsRef} onChange={setSplit} />}
 
         <TextField
           id="current-resume"
@@ -322,7 +270,8 @@ export function InputSection({
           highlight={sampleLoaded}
           fitted={fitted}
           autoGrow={autoGrow}
-          style={fitted ? { flex: `${1 - split} 1 0px` } : undefined}
+          style={fitted ? { flex: `${1 - jobShare} 1 0px` } : undefined}
+          onActiveChange={trackActive('resume')}
           emptyAction={<ResumeImportButton importing={importing} onFile={importFile} />}
           onFileDrop={([first, ...others]) => importFile(first!, others.length)}
           onChange={onResumeChange}

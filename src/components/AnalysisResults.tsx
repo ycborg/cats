@@ -10,7 +10,7 @@ import { EducationCard, ExperienceCard, LegibilityCard, TitleCard, WritingAdjust
 import { KeywordBadges } from './KeywordBadges';
 import { MissingKeywordGuide } from './MissingKeywordGuide';
 import { ResumePreview } from './ResumePreview';
-import { ScoreHeader, getCollapseDistance, progressVar, useScrollCollapse } from './ScoreHeader';
+import { ScoreHeader, useScrollCollapse } from './ScoreHeader';
 import { TWO_COLUMN_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 
 type TabId = 'keywords' | 'criteria' | 'resume';
@@ -27,9 +27,12 @@ interface TabDefinition {
 
 const COUNT_TONE = {
   missing: 'bg-missing-bg text-missing-text',
-  warning: 'bg-amber-50 text-amber-800',
+  warning: 'bg-warn-bg text-warn-text',
   neutral: 'bg-canvas text-muted',
 } as const;
+
+/** Quanto rolar além do ponto em que o score gruda no topo, para ele ficar fechado com folga. */
+const COLLAPSED_OFFSET_PX = 2;
 
 interface AnalysisResultsProps {
   result: AnalysisResult;
@@ -38,14 +41,14 @@ interface AnalysisResultsProps {
 
 export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const scoreFullRef = useRef<HTMLDivElement>(null);
   const scoreCompactRef = useRef<HTMLDivElement>(null);
   const tabBarRef = useRef<HTMLDivElement>(null);
   const panelsRef = useRef<HTMLDivElement>(null);
-  // Desktop: score fixo que encolhe ao rolar. Celular: score rola normalmente; só as abas ficam fixas.
+  // Desktop: score fixo que fecha quando gruda no topo. Celular: score rola normalmente; só as abas ficam fixas.
   const collapsible = useMediaQuery(TWO_COLUMN_QUERY);
-  useScrollCollapse(sentinelRef, stickyRef, scoreFullRef, scoreCompactRef, collapsible);
+  useScrollCollapse(sentinelRef, rootRef, scoreFullRef, scoreCompactRef, collapsible);
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
   const [activeTab, setActiveTab] = useState<TabId>('keywords');
   /** Troca de aba pedida pelo usuário: a rolagem é ajustada depois que a nova aba aparece. */
@@ -85,7 +88,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
 
   /**
    * Ponto de início de uma aba: celular, barra de abas encostada no topo com o conteúdo logo
-   * abaixo; desktop, score já compacto (fim do encolhimento) com o conteúdo logo abaixo do
+   * abaixo; desktop, score fechado com o conteúdo logo abaixo do
    * cabeçalho fixo. Se o usuário já rolou além desse ponto, a nova aba abre nele.
    *
    * Roda depois que a nova aba está no DOM: rolar antes (com o conteúdo da aba antiga) deixava o
@@ -98,8 +101,8 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
     let target: number | null = null;
     if (collapsible) {
       const sentinelTop = sentinelRef.current?.getBoundingClientRect().top;
-      const distance = stickyRef.current ? getCollapseDistance(stickyRef.current) : 0;
-      if (sentinelTop !== undefined) target = window.scrollY + sentinelTop + distance;
+      // Logo depois do ponto em que o card fecha: conteúdo colado ao cabeçalho compacto.
+      if (sentinelTop !== undefined) target = window.scrollY + sentinelTop + COLLAPSED_OFFSET_PX;
     } else {
       const bar = tabBarRef.current;
       const panelsTop = panelsRef.current?.getBoundingClientRect().top;
@@ -125,7 +128,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
     <div
       role="tablist"
       aria-label="Resultados da análise"
-      className="flex gap-1 rounded-xl border border-line bg-white p-1 shadow-[0_1px_2px_rgba(15,20,30,0.04)]"
+      className="flex gap-1 rounded-xl border border-line bg-surface p-1 shadow-[0_1px_2px_rgba(15,20,30,0.04)]"
     >
       {tabs.map((tab, index) => {
         const selected = activeTab === tab.id;
@@ -145,7 +148,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
             onClick={() => selectTab(tab.id)}
             onKeyDown={(event) => handleTabKeyDown(event, index)}
             className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-all duration-200 select-none focus-visible:ring-4 focus-visible:ring-ink/15 focus-visible:outline-none active:scale-[0.97] sm:gap-2 sm:px-3 sm:text-sm ${
-              selected ? 'bg-ink text-white shadow-sm' : 'text-muted hover:bg-canvas hover:text-ink'
+              selected ? 'bg-ink text-on-ink shadow-sm' : 'text-muted hover:bg-canvas hover:text-ink'
             }`}
           >
             <Icon className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
@@ -154,7 +157,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
             {tab.count && (
               <span
                 className={`shrink-0 rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums ${
-                  selected ? 'bg-white/15 text-white' : COUNT_TONE[tab.count.tone]
+                  selected ? 'bg-on-ink/15 text-on-ink' : COUNT_TONE[tab.count.tone]
                 }`}
               >
                 {tab.count.value}
@@ -168,27 +171,25 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
   );
 
   return (
-    <div>
+    <div ref={rootRef} className={collapsible ? 'score-collapse' : undefined}>
       <div ref={sentinelRef} aria-hidden="true" />
 
       {collapsible ? (
         /*
-          Desktop — cabeçalho fixo: score (completo → compacto ao rolar) + abas. A margem inferior
-          devolve ao fluxo o espaço que o card perde ao encolher, então o conteúdo abaixo não acelera
-          nem passa por trás do cabeçalho. Margem é transparente e não captura cliques.
+          Desktop — cabeçalho fixo: score + abas. Quando o score fecha, o conteúdo abaixo sobe junto,
+          sempre colado à base do cabeçalho.
         */
-        <div
-          ref={stickyRef}
-          className="sticky top-0 z-20 -mx-2 bg-canvas px-2 pt-6 pb-4 print:hidden"
-          style={{ marginBottom: `calc((var(--full-h, 0px) - var(--compact-h, 0px)) * ${progressVar})` }}
-        >
-          <ScoreHeader result={result} fullRef={scoreFullRef} compactRef={scoreCompactRef} />
-          <div className="mt-3">{tabBar}</div>
-        </div>
+        <>
+          <div className="sticky top-0 z-20 -mx-2 bg-canvas px-2 pt-6 pb-4 print:hidden">
+            <ScoreHeader result={result} fullRef={scoreFullRef} compactRef={scoreCompactRef} />
+            <div className="score-tabs -mx-2 -mb-4 bg-canvas px-2 pt-3 pb-4">{tabBar}</div>
+          </div>
+          <div className="score-spacer print:hidden" aria-hidden="true" />
+        </>
       ) : (
         /* Celular — o score rola com a página; só a barra de abas (pequena) fica fixa no topo. */
         <>
-          <div ref={stickyRef} className="pt-6 print:hidden">
+          <div className="pt-6 print:hidden">
             <ScoreHeader result={result} fullRef={scoreFullRef} compactRef={scoreCompactRef} />
           </div>
           <div ref={tabBarRef} className="sticky top-0 z-20 -mx-2 mt-1 mb-3 bg-canvas px-2 py-2 print:hidden">
@@ -201,7 +202,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
         Altura mínima de uma tela: mesmo uma aba curta deixa rolar até o ponto de início dela.
         overflow-anchor desligado: a troca de aba não pode mover a página por conta própria.
       */}
-      <div ref={panelsRef} className="min-h-svh [overflow-anchor:none] print:min-h-0">
+      <div ref={panelsRef} className="score-panels min-h-svh [overflow-anchor:none] print:min-h-0">
         <div id="panel-keywords" role="tabpanel" aria-labelledby="tab-keywords" className={`${panelClass('keywords')} print:hidden`}>
           <Card
             title="Diagnóstico de palavras-chave"
@@ -234,7 +235,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
 
         {/* Sempre montado (para não perder edições ao trocar de aba) e sempre impresso. */}
         <div id="panel-resume" role="tabpanel" aria-labelledby="tab-resume" className={`${panelClass('resume')} print:block`}>
-          <section className="animate-fade-up rounded-2xl border border-line bg-white p-5 sm:p-6 print:border-0 print:p-0">
+          <section className="animate-fade-up rounded-2xl border border-line bg-surface p-5 sm:p-6 print:border-0 print:p-0">
             <header className="mb-4 print:hidden">
               <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
                 <FileText className="size-4" aria-hidden="true" />

@@ -10,8 +10,16 @@
   /* Midnight Paper */
   --color-ink: #0f141e;
   --color-ink-soft: #1c2433;
+  /* Texto e ícones sobre fundo `ink`. */
+  --color-on-ink: #ffffff;
+  /* Faixa da diretriz ética e rodapé: escuros nos dois temas. */
+  --color-brand: #0f141e;
   --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  /* "Mesa" em volta da folha do currículo. */
+  --color-desk: #f1f5f9;
   --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
   --color-body: #334155;
   --color-muted: #64748b;
 
@@ -21,6 +29,9 @@
   --color-missing-bg: #fef2f2;
   --color-missing-text: #991b1b;
   --color-missing-border: #fecaca;
+  --color-warn-bg: #fffbeb;
+  --color-warn-text: #92400e;
+  --color-warn-border: #fde68a;
 
   --animate-cat-peek: cat-peek 1.8s ease-in-out infinite;
   --animate-zzz: zzz 2.8s ease-in-out infinite;
@@ -48,9 +59,9 @@
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
   }
   @keyframes field-flash {
-    0% { border-color: #e2e8f0; background-color: #f8fafc; }
-    25% { border-color: #a7f3d0; background-color: #ecfdf5; }
-    100% { border-color: #e2e8f0; background-color: #f8fafc; }
+    0% { border-color: var(--color-line); background-color: var(--color-canvas); }
+    25% { border-color: var(--color-found-border); background-color: var(--color-found-bg); }
+    100% { border-color: var(--color-line); background-color: var(--color-canvas); }
   }
   @keyframes toast-out {
     from { opacity: 1; transform: translateY(0); }
@@ -63,6 +74,39 @@
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+  /*
+    Modo escuro: os mesmos tokens, com outros valores. `ink` inverte (texto e destaques claros), e
+    por isso o texto sobre ele (`on-ink`) escurece.
+  */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+
+    /* Grafite neutro com tinta creme: o "papel" do tema claro, à noite. */
+    --color-ink: #f0ebe1;
+    --color-ink-soft: #d9d3c6;
+    --color-on-ink: #1a1a1b;
+    --color-brand: #0e0e0f;
+    --color-canvas: #161617;
+    --color-surface: #202022;
+    --color-desk: #161617;
+    --color-line: #333236;
+    --color-line-strong: #4e4d53;
+    --color-body: #cfcac1;
+    --color-muted: #a09b93;
+
+    --color-found-bg: #18291f;
+    --color-found-text: #86d9a8;
+    --color-found-border: #2c4d3a;
+    --color-missing-bg: #321b1b;
+    --color-missing-text: #f2a39b;
+    --color-missing-border: #5f3130;
+    --color-warn-bg: #2e2514;
+    --color-warn-text: #ebc477;
+    --color-warn-border: #574522;
+  }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -83,11 +127,193 @@
   }
   ::selection {
     background-color: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
+  }
+}
+
+/*
+  Score abrindo e fechando (ver useScrollCollapse e ScoreHeader). Só `transform` e `opacity` se
+  movem: a placa de vídeo anima sozinha, sem recalcular o layout da página a cada quadro.
+
+  A posição de layout é sempre a do score fechado, e um espaço reservado (`score-spacer`) guarda a
+  diferença de altura, `--score-d`. Aberto, as abas descem essa diferença; fechado, os painéis sobem.
+  O corte do card é uma janela que sobe enquanto o conteúdo dela desce o mesmo tanto: por isso só a
+  borda de baixo parece se mexer.
+*/
+.score-slot {
+  position: relative;
+  height: var(--full-h, auto);
+}
+.score-window,
+.score-shell {
+  height: 100%;
+}
+.score-shell {
+  position: relative;
+  overflow: hidden;
+}
+.score-compact {
+  opacity: 0;
+}
+.score-collapse {
+  --score-d: calc(var(--full-h, 0px) - var(--compact-h, 0px));
+  --score-move: transform 480ms cubic-bezier(0.32, 0.72, 0, 1);
+
+  .score-slot {
+    height: var(--compact-h, 0px);
+  }
+  .score-window {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--full-h, 0px);
+    overflow: hidden;
+    /* A parte da janela que passa acima do card é vazia e não pode capturar cliques. */
+    pointer-events: none;
+  }
+  .score-shell {
+    pointer-events: auto;
+  }
+  .score-edge {
+    position: absolute;
+    inset: auto 0 0;
+    height: 16px;
+    background:
+      radial-gradient(circle at 100% 0, transparent 15px, var(--color-line) 15.5px 16px, var(--color-canvas) 16.5px) left / 16px 16px no-repeat,
+      radial-gradient(circle at 0 0, transparent 15px, var(--color-line) 15.5px 16px, var(--color-canvas) 16.5px) right / 16px 16px no-repeat,
+      linear-gradient(var(--color-line), var(--color-line)) center bottom / calc(100% - 32px) 1px no-repeat;
+  }
+  .score-spacer {
+    height: var(--score-d);
+  }
+  .score-window,
+  .score-shell,
+  .score-tabs,
+  .score-panels {
+    will-change: transform;
+  }
+  .score-tabs {
+    transform: translateY(var(--score-d));
+  }
+
+  &[data-score="closed"] {
+    .score-window {
+      transform: translateY(calc(var(--score-d) * -1));
+    }
+    .score-shell {
+      transform: translateY(var(--score-d));
+    }
+    .score-tabs {
+      transform: translateY(0);
+    }
+    .score-panels {
+      transform: translateY(calc(var(--score-d) * -1));
+      /* Sem isto sobraria um vão no fim da página. */
+      margin-bottom: calc(var(--score-d) * -1);
+    }
+    .score-full {
+      opacity: 0;
+    }
+    .score-compact {
+      opacity: 1;
+    }
+  }
+
+  &[data-score-animate] {
+    .score-window,
+    .score-shell,
+    .score-tabs,
+    .score-panels {
+      transition: var(--score-move);
+    }
+    /* Uma camada já está quase apagada quando a outra entra: os textos ocupam o mesmo lugar e se embaralhariam. */
+    .score-full,
+    .score-compact {
+      transition: opacity 200ms ease-out 70ms;
+    }
+    &[data-score="closed"] .score-full,
+    &[data-score="open"] .score-compact {
+      transition: opacity 110ms ease-out;
+    }
+  }
+}
+@media print {
+  /* `transform` prenderia a folha A4 (posição absoluta) ao painel, em vez da página. */
+  .score-collapse .score-panels {
+    transform: none !important;
+    will-change: auto !important;
+    margin-bottom: 0 !important;
+  }
+}
+/*
+  Ao fechar, o conteúdo sobe e a página encurta. O navegador não pode "compensar" a rolagem, senão
+  voltaria ao ponto de abrir e o score ficaria abrindo e fechando.
+*/
+@media (min-width: 1024px) {
+  html {
+    overflow-anchor: none;
+  }
+}
+
+/* Troca de tema: ver applyTheme (src/utils/theme.ts) e useTheme. */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+::view-transition {
+  pointer-events: none;
+}
+/* Página, interruptor e botão deslizante: mesma duração e mesma curva. */
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 450ms;
+  animation-timing-function: ease-in-out;
+}
+
+/*
+  Barras de rolagem: pílula fina na cor das bordas, sem setas e sem trilho. No toque, ficam as do
+  próprio aparelho, que já somem sozinhas.
+*/
+@media (pointer: fine) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  /* Respiro para a pílula não encostar nos cantos arredondados dos campos. */
+  textarea::-webkit-scrollbar-track {
+    margin-block: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: var(--color-line-strong);
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    background-color: var(--color-muted);
+  }
+}
+/* Firefox não tem ::-webkit-scrollbar. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -95,8 +321,17 @@
   }
 }
 
-/* Folha A4 do currículo gerado */
+/*
+  Folha A4 do currículo gerado. É papel: continua branca no modo escuro, igual ao que será impresso
+  ou exportado, então volta aos valores claros dos tokens que usa.
+*/
 .a4-sheet {
+  --color-ink: #0f141e;
+  --color-line: #e2e8f0;
+  --color-body: #334155;
+  --color-muted: #64748b;
+  color: var(--color-body);
+  color-scheme: light;
   width: 100%;
   max-width: 210mm;
   min-height: 297mm;
@@ -109,6 +344,7 @@
     margin: 10mm 0;
   }
   html, body {
+    color-scheme: light !important;
     background: #fff !important;
   }
   body * {

@@ -20,7 +20,7 @@ function ScorePill({ score }: { score: number | null }) {
 function CriterionCard({ title, icon, score, children }: { title: string; icon: typeof Timer; score: number | null; children: ReactNode }) {
   const Icon = icon;
   return (
-    <section className="animate-fade-up rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(15,20,30,0.04)] sm:p-6">
+    <section className="animate-fade-up rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(15,20,30,0.04)] sm:p-6">
       <header className="mb-3 flex items-center justify-between gap-3">
         <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
           <Icon className="size-4" aria-hidden="true" />
@@ -35,8 +35,8 @@ function CriterionCard({ title, icon, score, children }: { title: string; icon: 
 
 const VERDICT_BADGE: Record<TitleVerdict, { label: string; className: string }> = {
   same: { label: TITLE_VERDICT_LABEL.same, className: 'border-found-border bg-found-bg text-found-text' },
-  close: { label: TITLE_VERDICT_LABEL.close, className: 'border-amber-200 bg-amber-50 text-amber-800' },
-  neighbor: { label: TITLE_VERDICT_LABEL.neighbor, className: 'border-amber-200 bg-amber-50 text-amber-800' },
+  close: { label: TITLE_VERDICT_LABEL.close, className: 'border-warn-border bg-warn-bg text-warn-text' },
+  neighbor: { label: TITLE_VERDICT_LABEL.neighbor, className: 'border-warn-border bg-warn-bg text-warn-text' },
   none: { label: TITLE_VERDICT_LABEL.none, className: 'border-missing-border bg-missing-bg text-missing-text' },
   unknown: { label: TITLE_VERDICT_LABEL.unknown, className: 'border-line bg-canvas text-muted' },
 };

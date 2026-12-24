@@ -4,6 +4,7 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { InputSection } from './components/InputSection';
 import { ResultsPanel } from './components/ResultsPanel';
+import { ThemeToggle } from './components/ThemeToggle';
 import { useToast } from './components/Toast';
 import { STICKY_LAYOUT_QUERY, TWO_COLUMN_QUERY, useMediaQuery } from './hooks/useMediaQuery';
 import { usePreventFileDrop } from './hooks/usePreventFileDrop';
@@ -42,7 +43,6 @@ export default function App() {
   const isStickyLayout = useMediaQuery(STICKY_LAYOUT_QUERY);
   const isTwoColumns = useMediaQuery(TWO_COLUMN_QUERY);
   const inputColumnHeight = useViewportFitHeight(inputColumnRef, isStickyLayout, {
-    stickyTop: STICKY_TOP_PX,
     bottomGap: STICKY_TOP_PX,
     minHeight: 480,
   });
@@ -190,7 +190,7 @@ export default function App() {
 
         <main className="mx-auto grid w-full max-w-[1440px] flex-1 grid-cols-1 gap-10 px-4 py-8 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-8 lg:py-10 print:block print:p-0">
           <div className="min-w-0 print:hidden">
-            {/* Coluna fixa: ocupa exatamente a altura da tela enquanto o diagnóstico rola ao lado. */}
+            {/* Coluna fixa: cabe inteira na tela e não muda de tamanho enquanto o diagnóstico rola ao lado. */}
             <div
               ref={inputColumnRef}
               style={isStickyLayout ? { height: inputColumnHeight } : undefined}
@@ -221,6 +221,7 @@ export default function App() {
         </main>
 
         <Footer />
+        <ThemeToggle />
       </div>
     </SheetBridgeProvider>
   );

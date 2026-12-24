@@ -2,8 +2,6 @@ import type { RefObject } from 'react';
 import { useEffect, useState } from 'react';
 
 interface FitOptions {
-  /** Distância do topo da tela em que o elemento fica fixo (deve bater com o `top` do sticky). */
-  stickyTop: number;
   /** Respiro entre o elemento e a borda inferior da tela. */
   bottomGap: number;
   /** Altura mínima, para telas pequenas não espremerem o conteúdo. */
@@ -11,14 +9,13 @@ interface FitOptions {
 }
 
 /**
- * Calcula a altura que faz um elemento sticky caber exatamente na tela.
- * Antes de "grudar", o elemento está mais abaixo (após o header), então a altura
- * cresce conforme a página rola até ele atingir `stickyTop`.
+ * Altura que faz um elemento sticky caber inteiro na tela com a página no topo, logo abaixo do
+ * header. É a mesma durante toda a rolagem: só muda se a janela mudar de tamanho.
  */
 export function useViewportFitHeight(
   ref: RefObject<HTMLElement | null>,
   enabled: boolean,
-  { stickyTop, bottomGap, minHeight }: FitOptions,
+  { bottomGap, minHeight }: FitOptions,
 ): number | undefined {
   const [height, setHeight] = useState<number | undefined>(undefined);
 
@@ -28,28 +25,18 @@ export function useViewportFitHeight(
       return;
     }
 
-    let frame = 0;
     const measure = () => {
-      frame = 0;
-      const element = ref.current;
-      if (!element) return;
-      const top = Math.max(element.getBoundingClientRect().top, stickyTop);
-      const next = Math.max(minHeight, Math.round(window.innerHeight - top - bottomGap));
-      setHeight((current) => (current === next ? current : next));
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
+      // Mede pelo pai, que não é sticky: a posição dele na página não depende da rolagem.
+      const parent = ref.current?.parentElement;
+      if (!parent) return;
+      const pageTop = parent.getBoundingClientRect().top + window.scrollY;
+      setHeight(Math.max(minHeight, Math.round(window.innerHeight - pageTop - bottomGap)));
     };
 
     measure();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
-    };
-  }, [ref, enabled, stickyTop, bottomGap, minHeight]);
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [ref, enabled, bottomGap, minHeight]);
 
   return height;
 }

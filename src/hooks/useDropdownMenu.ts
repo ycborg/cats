@@ -38,7 +38,8 @@ export function useDropdownMenu(menuWidthPx: number) {
 
   useEffect(() => {
     if (!open) return;
-    itemRefs.current[0]?.focus();
+    // Sem rolar a página: a rolagem poderia fechar o score e levar o menu para baixo do cabeçalho.
+    itemRefs.current[0]?.focus({ preventScroll: true });
     const handlePointer = (event: PointerEvent) => {
       if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
     };

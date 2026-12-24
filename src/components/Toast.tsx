@@ -76,19 +76,19 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {/*
         O aviso é só informativo: não captura cliques (pointer-events-none), então nunca bloqueia o
         botão que estiver por baixo. Só o botão de ação ("Desfazer") recebe cliques. No desktop o
-        aviso fica no canto direito, longe da coluna de entrada.
+        aviso fica no canto direito, longe da coluna de entrada e acima do interruptor de tema.
       */}
       <div
         role="status"
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-4 bottom-6 z-50 flex justify-center lg:inset-x-auto lg:right-6 print:hidden"
+        className="pointer-events-none fixed inset-x-4 bottom-20 z-50 flex justify-center lg:inset-x-auto lg:right-6 print:hidden"
       >
         {toast && Icon && (
           <div
             key={toast.id}
             className={`flex w-max max-w-full items-center gap-2.5 rounded-xl px-4 py-3 text-sm font-medium shadow-lg ${
               toast.leaving ? 'animate-toast-out' : 'animate-fade-up'
-            } ${toast.tone === 'error' ? 'bg-missing-text text-white' : 'bg-ink text-white'}`}
+            } ${toast.tone === 'error' ? 'bg-missing-text text-on-ink' : 'bg-ink text-on-ink'}`}
           >
             <Icon className={`size-4 shrink-0 ${toast.tone === 'success' ? 'text-found-border' : ''}`} aria-hidden="true" />
             <span>{toast.message}</span>
@@ -100,7 +100,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   dismiss();
                   toast.action?.onClick();
                 }}
-                className="pointer-events-auto ml-1 shrink-0 rounded-md px-2 py-1 text-sm font-semibold text-white underline underline-offset-2 transition-colors duration-200 hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:outline-none"
+                className="pointer-events-auto ml-1 shrink-0 rounded-md px-2 py-1 text-sm font-semibold text-on-ink underline underline-offset-2 transition-colors duration-200 hover:bg-on-ink/10 focus-visible:ring-2 focus-visible:ring-on-ink/60 focus-visible:outline-none"
               >
                 {toast.action.label}
               </button>

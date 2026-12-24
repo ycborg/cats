@@ -5,7 +5,7 @@ import { MatchDonut } from './MatchDonut';
 
 function IdleState() {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-white px-6 py-14 text-center">
+    <div className="flex flex-col items-center rounded-2xl border border-dashed border-line bg-surface px-6 py-14 text-center">
       <SleepingCat className="h-20 w-40 text-ink/80" />
       <p className="mt-6 max-w-sm text-sm leading-relaxed text-body">
         Nenhuma análise em andamento. Cole a vaga e seu currículo para acordar o CATS.
@@ -14,7 +14,7 @@ function IdleState() {
         {['Cole a descrição completa da vaga.', 'Cole o texto do seu currículo atual.', 'Clique em “Analisar compatibilidade”.'].map(
           (step, index) => (
             <li key={step} className="flex items-center gap-3 rounded-lg bg-canvas px-3 py-2">
-              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-white">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-ink text-[11px] font-semibold text-on-ink">
                 {index + 1}
               </span>
               {step}
@@ -29,7 +29,7 @@ function IdleState() {
 function LoadingState() {
   return (
     <div className="pt-10" aria-busy="true" aria-live="polite">
-      <div className="relative rounded-2xl border border-line bg-white px-6 pt-10 pb-8">
+      <div className="relative rounded-2xl border border-line bg-surface px-6 pt-10 pb-8">
         {/* O gato surge de trás da borda superior do painel. */}
         <div className="absolute top-0 left-1/2 h-11 w-24 -translate-x-1/2 -translate-y-full overflow-hidden">
           <PeekingCat className="h-11 w-24 animate-cat-peek text-ink" />
