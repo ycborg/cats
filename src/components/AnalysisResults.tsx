@@ -41,14 +41,14 @@ interface AnalysisResultsProps {
 
 export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
   const sentinelRef = useRef<HTMLDivElement>(null);
-  const stickyRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const scoreFullRef = useRef<HTMLDivElement>(null);
   const scoreCompactRef = useRef<HTMLDivElement>(null);
   const tabBarRef = useRef<HTMLDivElement>(null);
   const panelsRef = useRef<HTMLDivElement>(null);
   // Desktop: score fixo que fecha quando gruda no topo. Celular: score rola normalmente; só as abas ficam fixas.
   const collapsible = useMediaQuery(TWO_COLUMN_QUERY);
-  useScrollCollapse(sentinelRef, stickyRef, scoreFullRef, scoreCompactRef, collapsible);
+  useScrollCollapse(sentinelRef, rootRef, scoreFullRef, scoreCompactRef, collapsible);
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
   const [activeTab, setActiveTab] = useState<TabId>('keywords');
   /** Troca de aba pedida pelo usuário: a rolagem é ajustada depois que a nova aba aparece. */
@@ -171,7 +171,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
   );
 
   return (
-    <div>
+    <div ref={rootRef} className={collapsible ? 'score-collapse' : undefined}>
       <div ref={sentinelRef} aria-hidden="true" />
 
       {collapsible ? (
@@ -179,17 +179,17 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
           Desktop — cabeçalho fixo: score + abas. Quando o score fecha, o conteúdo abaixo sobe junto,
           sempre colado à base do cabeçalho.
         */
-        <div
-          ref={stickyRef}
-          className="score-collapse sticky top-0 z-20 -mx-2 bg-canvas px-2 pt-6 pb-4 print:hidden"
-        >
-          <ScoreHeader result={result} fullRef={scoreFullRef} compactRef={scoreCompactRef} />
-          <div className="mt-3">{tabBar}</div>
-        </div>
+        <>
+          <div className="sticky top-0 z-20 -mx-2 bg-canvas px-2 pt-6 pb-4 print:hidden">
+            <ScoreHeader result={result} fullRef={scoreFullRef} compactRef={scoreCompactRef} />
+            <div className="score-tabs -mx-2 -mb-4 bg-canvas px-2 pt-3 pb-4">{tabBar}</div>
+          </div>
+          <div className="score-spacer print:hidden" aria-hidden="true" />
+        </>
       ) : (
         /* Celular — o score rola com a página; só a barra de abas (pequena) fica fixa no topo. */
         <>
-          <div ref={stickyRef} className="pt-6 print:hidden">
+          <div className="pt-6 print:hidden">
             <ScoreHeader result={result} fullRef={scoreFullRef} compactRef={scoreCompactRef} />
           </div>
           <div ref={tabBarRef} className="sticky top-0 z-20 -mx-2 mt-1 mb-3 bg-canvas px-2 py-2 print:hidden">
@@ -202,7 +202,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
         Altura mínima de uma tela: mesmo uma aba curta deixa rolar até o ponto de início dela.
         overflow-anchor desligado: a troca de aba não pode mover a página por conta própria.
       */}
-      <div ref={panelsRef} className="min-h-svh [overflow-anchor:none] print:min-h-0">
+      <div ref={panelsRef} className="score-panels min-h-svh [overflow-anchor:none] print:min-h-0">
         <div id="panel-keywords" role="tabpanel" aria-labelledby="tab-keywords" className={`${panelClass('keywords')} print:hidden`}>
           <Card
             title="Diagnóstico de palavras-chave"

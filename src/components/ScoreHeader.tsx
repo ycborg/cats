@@ -66,13 +66,10 @@ function MiniDonut({ score }: { score: number }) {
   );
 }
 
-/** Progresso p ∈ [0, 1]: 0 = card completo, 1 = faixa compacta. Animado em index.css (.score-collapse). */
-export const progressVar = 'var(--collapse, 0)';
-
 /**
  * Abre ou fecha o card, sem meio-termo: basta o cabeçalho grudar no topo da tela (1px além do
- * `sentinel`) para ele fechar por inteiro, e voltar a esse ponto para abrir. A rolagem só decide o
- * estado; a animação corre sozinha até o fim, em CSS. Sem re-render do React.
+ * `sentinel`) para ele fechar por inteiro, e voltar a esse ponto para abrir. Aqui só se marca o
+ * estado em `root` (`data-score`) e as alturas medidas; a animação é toda em index.css (.score-*).
  * Deve ser chamado no componente que renderiza `root`: o efeito de um filho roda antes
  * de a ref do pai ser conectada.
  *
@@ -91,33 +88,27 @@ export function useScrollCollapse(
     const compact = compactRef.current;
     if (!root || !full || !compact) return;
 
-    let lastCollapsed: boolean | null = null;
+    let collapsed: boolean | null = null;
     const update = () => {
       const sentinelTop = sentinelRef.current?.getBoundingClientRect().top ?? 0;
       // Meio pixel de folga: com zoom, a posição no topo pode vir como -0,2.
-      const collapsed = enabled && sentinelTop < -0.5;
-      if (collapsed === lastCollapsed) return;
-      lastCollapsed = collapsed;
-      root.style.setProperty('--collapse', collapsed ? '1' : '0');
+      const next = enabled && sentinelTop < -0.5;
+      if (next === collapsed) return;
+      // A primeira marcação só posiciona; as seguintes animam.
+      root.toggleAttribute('data-score-animate', collapsed !== null);
+      collapsed = next;
+      root.dataset.score = next ? 'closed' : 'open';
       // Só a camada visível fica acessível/clicável.
-      full.inert = collapsed;
-      compact.inert = !collapsed;
+      full.inert = next;
+      compact.inert = !next;
     };
 
     const measure = () => {
+      // Altura mudou (janela, "Como calculamos"): acompanha na hora, sem animar.
+      root.removeAttribute('data-score-animate');
       root.style.setProperty('--full-h', `${full.offsetHeight}px`);
       root.style.setProperty('--compact-h', `${compact.offsetHeight}px`);
       update();
-    };
-
-    let frame = 0;
-    const schedule = () => {
-      if (!frame) {
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          update();
-        });
-      }
     };
 
     measure();
@@ -125,14 +116,13 @@ export function useScrollCollapse(
     observer.observe(full);
     observer.observe(compact);
     if (enabled) {
-      window.addEventListener('scroll', schedule, { passive: true });
-      window.addEventListener('resize', schedule);
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
     }
     return () => {
-      cancelAnimationFrame(frame);
       observer.disconnect();
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
     };
   }, [sentinelRef, rootRef, fullRef, compactRef, enabled]);
 }
@@ -148,79 +138,69 @@ export function ScoreHeader({ result, fullRef, compactRef }: ScoreHeaderProps) {
   const total = result.found.length + result.missing.length;
 
   return (
-    <div
-      className="relative animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_4px_16px_-10px_rgba(15,20,30,0.18)]"
-      style={{
-        // Altura interpolada entre o card completo e a faixa compacta.
-        height: `calc(var(--full-h, 0px) - (var(--full-h, 0px) - var(--compact-h, 0px)) * ${progressVar})`,
-      }}
-    >
-      {/* Camada completa: some e encolhe levemente na primeira metade da animação. */}
-      <section
-        ref={fullRef}
-        className="absolute inset-x-0 top-0 p-5 sm:p-6"
-        style={{
-          opacity: `calc(1 - ${progressVar} * 1.8)`,
-          transform: `scale(calc(1 - ${progressVar} * 0.06))`,
-          transformOrigin: 'top center',
-        }}
-      >
-        <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-ink">
-          <Target className="size-4" aria-hidden="true" />
-          Match Score
-        </h3>
-        {result.jobRecognized ? (
-          <>
-            <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
-              <MatchDonut score={result.score} level={result.level} />
-              <div className="flex-1 text-center sm:text-left">
-                <LevelBadge level={result.level} />
-                <p className="mt-3 text-sm leading-relaxed text-body">{LEVEL_COPY[result.level]}</p>
-                <p className="mt-2 text-xs text-muted">
-                  Nota composta: palavras-chave, cargo, experiência, formação e legibilidade.{' '}
-                  <strong className="font-semibold text-ink tabular-nums">{result.found.length}</strong> de{' '}
-                  <strong className="font-semibold text-ink tabular-nums">{total}</strong> termos-chave encontrados.
-                </p>
-              </div>
-            </div>
-            <SubScoreList subScores={result.subScores} />
-          </>
-        ) : (
-          <p role="status" className="rounded-xl bg-canvas px-4 py-5 text-center text-sm leading-relaxed text-body">
-            {UNRECOGNIZED_COPY}
-          </p>
-        )}
-      </section>
+    // No desktop, `score-slot` ocupa só a altura compacta; o que sobra do card aberto aparece por cima
+    // do espaço reservado abaixo do cabeçalho (.score-spacer).
+    <div className="score-slot animate-fade-up">
+      <div className="score-window">
+        <div className="score-shell rounded-2xl border border-line bg-surface">
+          {/* Camada completa. */}
+          <section ref={fullRef} className="score-full absolute inset-x-0 top-0 p-5 sm:p-6">
+            <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-ink">
+              <Target className="size-4" aria-hidden="true" />
+              Match Score
+            </h3>
+            {result.jobRecognized ? (
+              <>
+                <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center">
+                  <MatchDonut score={result.score} level={result.level} />
+                  <div className="flex-1 text-center sm:text-left">
+                    <LevelBadge level={result.level} />
+                    <p className="mt-3 text-sm leading-relaxed text-body">{LEVEL_COPY[result.level]}</p>
+                    <p className="mt-2 text-xs text-muted">
+                      Nota composta: palavras-chave, cargo, experiência, formação e legibilidade.{' '}
+                      <strong className="font-semibold text-ink tabular-nums">{result.found.length}</strong> de{' '}
+                      <strong className="font-semibold text-ink tabular-nums">{total}</strong> termos-chave encontrados.
+                    </p>
+                  </div>
+                </div>
+                <SubScoreList subScores={result.subScores} />
+              </>
+            ) : (
+              <p role="status" className="rounded-xl bg-canvas px-4 py-5 text-center text-sm leading-relaxed text-body">
+                {UNRECOGNIZED_COPY}
+              </p>
+            )}
+          </section>
 
-      {/* Camada compacta: surge na segunda metade da animação. */}
-      <div
-        ref={compactRef}
-        className="absolute inset-x-0 top-0 flex items-center gap-3 px-4 py-2.5"
-        style={{
-          opacity: `calc((${progressVar} - 0.4) / 0.6)`,
-          transform: `translateY(calc((1 - ${progressVar}) * 12px))`,
-        }}
-        aria-label={result.jobRecognized ? `Match Score: ${result.score}%, ${MATCH_LEVEL_LABEL[result.level]}` : UNRECOGNIZED_COPY}
-      >
-        {result.jobRecognized ? (
-          <>
-            <MiniDonut score={result.score} />
-            <div className="min-w-0">
-              <p className="flex items-baseline gap-2">
-                <span className="text-xl font-bold tracking-tight text-ink tabular-nums">{result.score}%</span>
-                <span className="truncate text-sm font-medium text-body">{MATCH_LEVEL_LABEL[result.level]}</span>
-              </p>
-              <p className="text-xs text-muted tabular-nums">
-                {result.found.length} de {total} termos-chave encontrados
-              </p>
-            </div>
-            <span className="ml-auto hidden 2xl:inline-flex">
-              <LevelBadge level={result.level} compact />
-            </span>
-          </>
-        ) : (
-          <p className="truncate py-1.5 text-sm font-medium text-body">Vaga não reconhecida.</p>
-        )}
+          {/* Camada compacta. */}
+          <div
+            ref={compactRef}
+            className="score-compact absolute inset-x-0 top-0 flex items-center gap-3 px-4 py-2.5"
+            aria-label={result.jobRecognized ? `Match Score: ${result.score}%, ${MATCH_LEVEL_LABEL[result.level]}` : UNRECOGNIZED_COPY}
+          >
+            {result.jobRecognized ? (
+              <>
+                <MiniDonut score={result.score} />
+                <div className="min-w-0">
+                  <p className="flex items-baseline gap-2">
+                    <span className="text-xl font-bold tracking-tight text-ink tabular-nums">{result.score}%</span>
+                    <span className="truncate text-sm font-medium text-body">{MATCH_LEVEL_LABEL[result.level]}</span>
+                  </p>
+                  <p className="text-xs text-muted tabular-nums">
+                    {result.found.length} de {total} termos-chave encontrados
+                  </p>
+                </div>
+                <span className="ml-auto hidden 2xl:inline-flex">
+                  <LevelBadge level={result.level} compact />
+                </span>
+              </>
+            ) : (
+              <p className="truncate py-1.5 text-sm font-medium text-body">Vaga não reconhecida.</p>
+            )}
+          </div>
+        </div>
+        {/* Borda de baixo do card, com os cantos: acompanha o corte da janela. */}
+        <div className="score-edge" aria-hidden="true" />
       </div>
     </div>
   );
