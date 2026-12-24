@@ -4,6 +4,7 @@ import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { InputSection } from './components/InputSection';
 import { ResultsPanel } from './components/ResultsPanel';
+import { ThemeToggle } from './components/ThemeToggle';
 import { useToast } from './components/Toast';
 import { STICKY_LAYOUT_QUERY, TWO_COLUMN_QUERY, useMediaQuery } from './hooks/useMediaQuery';
 import { usePreventFileDrop } from './hooks/usePreventFileDrop';
@@ -221,6 +222,7 @@ export default function App() {
         </main>
 
         <Footer />
+        <ThemeToggle />
       </div>
     </SheetBridgeProvider>
   );

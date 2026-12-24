@@ -27,7 +27,7 @@ interface TabDefinition {
 
 const COUNT_TONE = {
   missing: 'bg-missing-bg text-missing-text',
-  warning: 'bg-amber-50 text-amber-800',
+  warning: 'bg-warn-bg text-warn-text',
   neutral: 'bg-canvas text-muted',
 } as const;
 
@@ -125,7 +125,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
     <div
       role="tablist"
       aria-label="Resultados da análise"
-      className="flex gap-1 rounded-xl border border-line bg-white p-1 shadow-[0_1px_2px_rgba(15,20,30,0.04)]"
+      className="flex gap-1 rounded-xl border border-line bg-surface p-1 shadow-[0_1px_2px_rgba(15,20,30,0.04)]"
     >
       {tabs.map((tab, index) => {
         const selected = activeTab === tab.id;
@@ -145,7 +145,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
             onClick={() => selectTab(tab.id)}
             onKeyDown={(event) => handleTabKeyDown(event, index)}
             className={`flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium transition-all duration-200 select-none focus-visible:ring-4 focus-visible:ring-ink/15 focus-visible:outline-none active:scale-[0.97] sm:gap-2 sm:px-3 sm:text-sm ${
-              selected ? 'bg-ink text-white shadow-sm' : 'text-muted hover:bg-canvas hover:text-ink'
+              selected ? 'bg-ink text-on-ink shadow-sm' : 'text-muted hover:bg-canvas hover:text-ink'
             }`}
           >
             <Icon className="hidden size-4 shrink-0 sm:block" aria-hidden="true" />
@@ -154,7 +154,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
             {tab.count && (
               <span
                 className={`shrink-0 rounded-full px-1.5 py-px text-[11px] font-semibold tabular-nums ${
-                  selected ? 'bg-white/15 text-white' : COUNT_TONE[tab.count.tone]
+                  selected ? 'bg-on-ink/15 text-on-ink' : COUNT_TONE[tab.count.tone]
                 }`}
               >
                 {tab.count.value}
@@ -234,7 +234,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
 
         {/* Sempre montado (para não perder edições ao trocar de aba) e sempre impresso. */}
         <div id="panel-resume" role="tabpanel" aria-labelledby="tab-resume" className={`${panelClass('resume')} print:block`}>
-          <section className="animate-fade-up rounded-2xl border border-line bg-white p-5 sm:p-6 print:border-0 print:p-0">
+          <section className="animate-fade-up rounded-2xl border border-line bg-surface p-5 sm:p-6 print:border-0 print:p-0">
             <header className="mb-4 print:hidden">
               <h3 className="flex items-center gap-2 text-base font-semibold text-ink">
                 <FileText className="size-4" aria-hidden="true" />

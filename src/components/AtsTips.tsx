@@ -11,7 +11,7 @@ export function AtsTips({ tips }: { tips: AtsTip[] }) {
           <li key={tip.id} className="flex gap-3 rounded-xl border border-line bg-canvas p-3.5">
             <span
               className={`mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-lg ${
-                isWarning ? 'bg-amber-50 text-amber-700' : 'bg-white text-ink'
+                isWarning ? 'bg-warn-bg text-warn-text' : 'bg-surface text-ink'
               } border border-line`}
             >
               <Icon className="size-4" aria-hidden="true" />

@@ -206,7 +206,7 @@ function ResumePreviewComponent({ resume }: { resume: AtsResume }) {
           <PencilLine className="size-3.5" aria-hidden="true" />
           {isEdited ? (
             <span>
-              <span className="mr-1.5 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-800">Editado</span>
+              <span className="mr-1.5 rounded-full bg-warn-bg px-2 py-0.5 font-medium text-warn-text">Editado</span>
               Suas alterações serão incluídas na cópia e na exportação.
             </span>
           ) : (
@@ -236,7 +236,7 @@ function ResumePreviewComponent({ resume }: { resume: AtsResume }) {
         </div>
       </div>
 
-      <div className="mt-4 rounded-2xl bg-slate-100 p-2 sm:p-5 lg:p-3 xl:p-5 print:bg-transparent print:p-0">
+      <div className="mt-4 rounded-2xl bg-desk p-2 sm:p-5 lg:p-3 xl:p-5 print:bg-transparent print:p-0">
         <article
           key={version}
           id="resume-print-area"

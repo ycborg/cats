@@ -57,14 +57,14 @@ export function MatchDonut({ score, level, loading = false }: MatchDonutProps) {
       aria-label={loading ? 'Calculando compatibilidade' : `Compatibilidade de ${score}%: ${MATCH_LEVEL_LABEL[level]}`}
     >
       <svg width={SIZE} height={SIZE} viewBox={`0 0 ${SIZE} ${SIZE}`} className="-rotate-90">
-        <circle cx={center} cy={center} r={RADIUS} fill="none" stroke="#E2E8F0" strokeWidth={STROKE} />
+        <circle cx={center} cy={center} r={RADIUS} fill="none" stroke="var(--color-line)" strokeWidth={STROKE} />
         {loading ? (
           <circle
             cx={center}
             cy={center}
             r={RADIUS}
             fill="none"
-            stroke="#0F141E"
+            stroke="var(--color-ink)"
             strokeWidth={STROKE}
             strokeLinecap="round"
             strokeDasharray={`${CIRCUMFERENCE * 0.22} ${CIRCUMFERENCE}`}
@@ -77,7 +77,7 @@ export function MatchDonut({ score, level, loading = false }: MatchDonutProps) {
             cy={center}
             r={RADIUS}
             fill="none"
-            stroke="#0F141E"
+            stroke="var(--color-ink)"
             strokeWidth={STROKE}
             strokeLinecap="round"
             strokeDasharray={CIRCUMFERENCE}

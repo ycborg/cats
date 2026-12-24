@@ -16,7 +16,7 @@ const LEVEL_COPY: Record<MatchLevel, string> = {
 
 const LEVEL_BADGE_CLASS: Record<Exclude<MatchLevel, 'strong'>, string> = {
   low: 'border-missing-border bg-missing-bg text-missing-text',
-  medium: 'border-amber-200 bg-amber-50 text-amber-800',
+  medium: 'border-warn-border bg-warn-bg text-warn-text',
 };
 
 const UNRECOGNIZED_COPY = 'Não reconhecemos requisitos nesta vaga. Cole a descrição completa.';
@@ -26,7 +26,7 @@ function LevelBadge({ level, compact = false }: { level: MatchLevel; compact?: b
     return (
       <span className="inline-flex items-end gap-2">
         <SittingCat className={compact ? 'h-7 w-6 text-ink' : 'h-11 w-9 text-ink'} />
-        <span className="mb-0.5 rounded-full bg-ink px-3 py-1 text-xs font-semibold whitespace-nowrap text-white">
+        <span className="mb-0.5 rounded-full bg-ink px-3 py-1 text-xs font-semibold whitespace-nowrap text-on-ink">
           {MATCH_LEVEL_LABEL.strong}
         </span>
       </span>
@@ -49,13 +49,13 @@ function MiniDonut({ score }: { score: number }) {
   const center = MINI_SIZE / 2;
   return (
     <svg width={MINI_SIZE} height={MINI_SIZE} viewBox={`0 0 ${MINI_SIZE} ${MINI_SIZE}`} className="shrink-0 -rotate-90" aria-hidden="true">
-      <circle cx={center} cy={center} r={MINI_RADIUS} fill="none" stroke="#E2E8F0" strokeWidth={MINI_STROKE} />
+      <circle cx={center} cy={center} r={MINI_RADIUS} fill="none" stroke="var(--color-line)" strokeWidth={MINI_STROKE} />
       <circle
         cx={center}
         cy={center}
         r={MINI_RADIUS}
         fill="none"
-        stroke="#0F141E"
+        stroke="var(--color-ink)"
         strokeWidth={MINI_STROKE}
         strokeLinecap="round"
         strokeDasharray={MINI_CIRCUMFERENCE}
@@ -163,7 +163,7 @@ export function ScoreHeader({ result, fullRef, compactRef }: ScoreHeaderProps) {
 
   return (
     <div
-      className="relative animate-fade-up overflow-hidden rounded-2xl border border-line bg-white shadow-[0_4px_16px_-10px_rgba(15,20,30,0.18)]"
+      className="relative animate-fade-up overflow-hidden rounded-2xl border border-line bg-surface shadow-[0_4px_16px_-10px_rgba(15,20,30,0.18)]"
       style={{
         // Altura interpolada entre o card completo e a faixa compacta.
         height: `calc(var(--full-h, 0px) - (var(--full-h, 0px) - var(--compact-h, 0px)) * ${progressVar})`,

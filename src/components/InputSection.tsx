@@ -122,14 +122,14 @@ function TextField({
         // Foco indo para outro elemento do mesmo card (ex.: botão Importar) não conta como saída.
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) onActiveChange?.(false);
       }}
-      className={`relative rounded-2xl border border-line bg-white p-5 shadow-[0_1px_2px_rgba(15,20,30,0.04)] ${
+      className={`relative rounded-2xl border border-line bg-surface p-5 shadow-[0_1px_2px_rgba(15,20,30,0.04)] ${
         fitted
           ? 'flex min-h-[150px] flex-col transition-[flex-grow] duration-300 ease-out motion-reduce:transition-none short:p-4'
           : ''
       }`}
     >
       {dragActive && (
-        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-ink/40 bg-white/90 text-sm font-medium text-ink">
+        <div className="pointer-events-none absolute inset-0 z-10 flex items-center justify-center rounded-2xl border-2 border-dashed border-ink/40 bg-surface/90 text-sm font-medium text-ink">
           Solte o arquivo para importar (PDF, DOCX ou TXT)
         </div>
       )}
@@ -160,7 +160,7 @@ function TextField({
           placeholder={showEmptyAction ? undefined : placeholder}
           aria-describedby={`${id}-hint`}
           spellCheck={false}
-          className={`block w-full rounded-xl border border-line bg-canvas px-4 py-3 text-base leading-relaxed text-body transition-colors duration-200 placeholder:text-muted hover:border-slate-300 focus:border-ink focus:bg-white focus:ring-4 focus:ring-ink/10 focus:outline-none sm:text-sm ${
+          className={`block w-full rounded-xl border border-line bg-canvas px-4 py-3 text-base leading-relaxed text-body transition-colors duration-200 placeholder:text-muted hover:border-line-strong focus:border-ink focus:bg-surface focus:ring-4 focus:ring-ink/10 focus:outline-none sm:text-sm ${
             fitted ? 'min-h-0 flex-1 resize-none' : autoGrow ? 'resize-none overflow-hidden' : 'h-[260px] resize-y'
           } ${highlight ? 'animate-field-flash' : ''}`}
         />

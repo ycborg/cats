@@ -20,6 +20,7 @@ O CATS analisa a compatibilidade do seu currículo com uma vaga, do jeito que os
 - **Palavras-chave de 15 áreas** (TI, finanças, RH, jurídico, saúde, engenharia, educação, design e outras), com sinônimos e detecção de erros de digitação.
 - **Currículo reestruturado** no formato vertical aceito por ATS, editável e exportável em PDF, Word (.docx) ou texto.
 - **Importação de arquivo:** carregue o currículo em PDF, DOCX (Word) ou TXT, pelo botão ou arrastando o arquivo, sem precisar copiar e colar. Layouts em duas colunas são detectados e sinalizados.
+- **Modo claro e escuro:** segue o tema do sistema, com um interruptor no canto da tela para trocar.
 - **100% no navegador:** seu currículo, colado ou importado, nunca é enviado a servidores, APIs ou inteligência artificial.
 
 ## Rodando localmente

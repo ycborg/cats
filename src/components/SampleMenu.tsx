@@ -77,7 +77,7 @@ export function SampleMenu({ disabled, loaded, onSelect }: SampleMenuProps) {
           role="menu"
           aria-label="Exemplos por área"
           onKeyDown={onMenuKeyDown}
-          className={`absolute top-full z-30 mt-2 flex w-[19rem] max-w-[calc(100vw-2rem)] animate-fade-up flex-col rounded-xl border border-line bg-white p-1.5 shadow-[0_12px_32px_-12px_rgba(15,20,30,0.28)] ${
+          className={`absolute top-full z-30 mt-2 flex w-[19rem] max-w-[calc(100vw-2rem)] animate-fade-up flex-col rounded-xl border border-line bg-surface p-1.5 shadow-[0_12px_32px_-12px_rgba(15,20,30,0.28)] ${
             align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
           }`}
         >

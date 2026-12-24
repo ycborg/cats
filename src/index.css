@@ -10,8 +10,16 @@
   /* Midnight Paper */
   --color-ink: #0f141e;
   --color-ink-soft: #1c2433;
+  /* Texto e ícones sobre fundo `ink`. */
+  --color-on-ink: #ffffff;
+  /* Faixa da diretriz ética e rodapé: escuros nos dois temas. */
+  --color-brand: #0f141e;
   --color-canvas: #f8fafc;
+  --color-surface: #ffffff;
+  /* "Mesa" em volta da folha do currículo. */
+  --color-desk: #f1f5f9;
   --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
   --color-body: #334155;
   --color-muted: #64748b;
 
@@ -21,6 +29,9 @@
   --color-missing-bg: #fef2f2;
   --color-missing-text: #991b1b;
   --color-missing-border: #fecaca;
+  --color-warn-bg: #fffbeb;
+  --color-warn-text: #92400e;
+  --color-warn-border: #fde68a;
 
   --animate-cat-peek: cat-peek 1.8s ease-in-out infinite;
   --animate-zzz: zzz 2.8s ease-in-out infinite;
@@ -48,9 +59,9 @@
     100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
   }
   @keyframes field-flash {
-    0% { border-color: #e2e8f0; background-color: #f8fafc; }
-    25% { border-color: #a7f3d0; background-color: #ecfdf5; }
-    100% { border-color: #e2e8f0; background-color: #f8fafc; }
+    0% { border-color: var(--color-line); background-color: var(--color-canvas); }
+    25% { border-color: var(--color-found-border); background-color: var(--color-found-bg); }
+    100% { border-color: var(--color-line); background-color: var(--color-canvas); }
   }
   @keyframes toast-out {
     from { opacity: 1; transform: translateY(0); }
@@ -63,6 +74,38 @@
 }
 
 @layer base {
+  html {
+    color-scheme: light;
+  }
+  /*
+    Modo escuro: os mesmos tokens, com outros valores. `ink` inverte (texto e destaques claros), e
+    por isso o texto sobre ele (`on-ink`) escurece.
+  */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+
+    --color-ink: #f1f5f9;
+    --color-ink-soft: #cbd5e1;
+    --color-on-ink: #0f141e;
+    --color-brand: #05080e;
+    --color-canvas: #0b0f17;
+    --color-surface: #141b28;
+    --color-desk: #0b0f17;
+    --color-line: #263144;
+    --color-line-strong: #3d4b63;
+    --color-body: #cbd5e1;
+    --color-muted: #94a3b8;
+
+    --color-found-bg: #0c2a22;
+    --color-found-text: #6ee7b7;
+    --color-found-border: #1b5442;
+    --color-missing-bg: #2f1519;
+    --color-missing-text: #fca5a5;
+    --color-missing-border: #6b262d;
+    --color-warn-bg: #2b200c;
+    --color-warn-text: #fcd34d;
+    --color-warn-border: #5f4714;
+  }
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -83,7 +126,7 @@
   }
   ::selection {
     background-color: var(--color-ink);
-    color: #fff;
+    color: var(--color-on-ink);
   }
 }
 
@@ -95,8 +138,17 @@
   }
 }
 
-/* Folha A4 do currículo gerado */
+/*
+  Folha A4 do currículo gerado. É papel: continua branca no modo escuro, igual ao que será impresso
+  ou exportado, então volta aos valores claros dos tokens que usa.
+*/
 .a4-sheet {
+  --color-ink: #0f141e;
+  --color-line: #e2e8f0;
+  --color-body: #334155;
+  --color-muted: #64748b;
+  color: var(--color-body);
+  color-scheme: light;
   width: 100%;
   max-width: 210mm;
   min-height: 297mm;
@@ -109,6 +161,7 @@
     margin: 10mm 0;
   }
   html, body {
+    color-scheme: light !important;
     background: #fff !important;
   }
   body * {
