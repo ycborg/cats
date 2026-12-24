@@ -10,7 +10,7 @@ import { EducationCard, ExperienceCard, LegibilityCard, TitleCard, WritingAdjust
 import { KeywordBadges } from './KeywordBadges';
 import { MissingKeywordGuide } from './MissingKeywordGuide';
 import { ResumePreview } from './ResumePreview';
-import { ScoreHeader, getCollapseDistance, progressVar, useScrollCollapse } from './ScoreHeader';
+import { ScoreHeader, useScrollCollapse } from './ScoreHeader';
 import { TWO_COLUMN_QUERY, useMediaQuery } from '../hooks/useMediaQuery';
 
 type TabId = 'keywords' | 'criteria' | 'resume';
@@ -31,6 +31,9 @@ const COUNT_TONE = {
   neutral: 'bg-canvas text-muted',
 } as const;
 
+/** Quanto rolar além do ponto em que o score gruda no topo, para ele ficar fechado com folga. */
+const COLLAPSED_OFFSET_PX = 2;
+
 interface AnalysisResultsProps {
   result: AnalysisResult;
   runId: number;
@@ -43,7 +46,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
   const scoreCompactRef = useRef<HTMLDivElement>(null);
   const tabBarRef = useRef<HTMLDivElement>(null);
   const panelsRef = useRef<HTMLDivElement>(null);
-  // Desktop: score fixo que encolhe ao rolar. Celular: score rola normalmente; só as abas ficam fixas.
+  // Desktop: score fixo que fecha quando gruda no topo. Celular: score rola normalmente; só as abas ficam fixas.
   const collapsible = useMediaQuery(TWO_COLUMN_QUERY);
   useScrollCollapse(sentinelRef, stickyRef, scoreFullRef, scoreCompactRef, collapsible);
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
@@ -85,7 +88,7 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
 
   /**
    * Ponto de início de uma aba: celular, barra de abas encostada no topo com o conteúdo logo
-   * abaixo; desktop, score já compacto (fim do encolhimento) com o conteúdo logo abaixo do
+   * abaixo; desktop, score fechado com o conteúdo logo abaixo do
    * cabeçalho fixo. Se o usuário já rolou além desse ponto, a nova aba abre nele.
    *
    * Roda depois que a nova aba está no DOM: rolar antes (com o conteúdo da aba antiga) deixava o
@@ -98,8 +101,8 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
     let target: number | null = null;
     if (collapsible) {
       const sentinelTop = sentinelRef.current?.getBoundingClientRect().top;
-      const distance = stickyRef.current ? getCollapseDistance(stickyRef.current) : 0;
-      if (sentinelTop !== undefined) target = window.scrollY + sentinelTop + distance;
+      // Logo depois do ponto em que o card fecha: conteúdo colado ao cabeçalho compacto.
+      if (sentinelTop !== undefined) target = window.scrollY + sentinelTop + COLLAPSED_OFFSET_PX;
     } else {
       const bar = tabBarRef.current;
       const panelsTop = panelsRef.current?.getBoundingClientRect().top;
@@ -173,14 +176,12 @@ export function AnalysisResults({ result, runId }: AnalysisResultsProps) {
 
       {collapsible ? (
         /*
-          Desktop — cabeçalho fixo: score (completo → compacto ao rolar) + abas. A margem inferior
-          devolve ao fluxo o espaço que o card perde ao encolher, então o conteúdo abaixo não acelera
-          nem passa por trás do cabeçalho. Margem é transparente e não captura cliques.
+          Desktop — cabeçalho fixo: score + abas. Quando o score fecha, o conteúdo abaixo sobe junto,
+          sempre colado à base do cabeçalho.
         */
         <div
           ref={stickyRef}
-          className="sticky top-0 z-20 -mx-2 bg-canvas px-2 pt-6 pb-4 print:hidden"
-          style={{ marginBottom: `calc((var(--full-h, 0px) - var(--compact-h, 0px)) * ${progressVar})` }}
+          className="score-collapse sticky top-0 z-20 -mx-2 bg-canvas px-2 pt-6 pb-4 print:hidden"
         >
           <ScoreHeader result={result} fullRef={scoreFullRef} compactRef={scoreCompactRef} />
           <div className="mt-3">{tabBar}</div>

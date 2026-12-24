@@ -131,6 +131,28 @@
   }
 }
 
+/*
+  Score abrindo e fechando (ver useScrollCollapse). Registrar a variável como número permite animá-la:
+  altura, opacidade e posição seguem o mesmo relógio. Sem suporte, a mudança é instantânea.
+*/
+@property --collapse {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.score-collapse {
+  transition: --collapse 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+/*
+  Ao fechar, o conteúdo sobe e a página encurta. O navegador não pode "compensar" a rolagem, senão
+  voltaria ao ponto de abrir e o score ficaria abrindo e fechando.
+*/
+@media (min-width: 1024px) {
+  html {
+    overflow-anchor: none;
+  }
+}
+
 /* Troca de tema: ver applyTheme (src/utils/theme.ts) e useTheme. */
 html.theme-switching,
 html.theme-switching *,

@@ -66,27 +66,17 @@ function MiniDonut({ score }: { score: number }) {
   );
 }
 
-/** Progresso p ∈ [0, 1]: 0 = card completo, 1 = faixa compacta. */
+/** Progresso p ∈ [0, 1]: 0 = card completo, 1 = faixa compacta. Animado em index.css (.score-collapse). */
 export const progressVar = 'var(--collapse, 0)';
 
 /**
- * Distância de rolagem do encolhimento = diferença de altura entre o card completo e o compacto.
- * Como o espaço liberado é devolvido ao fluxo por margem no cabeçalho fixo, o conteúdo abaixo
- * acompanha a rolagem 1:1, sempre colado à base do cabeçalho.
- */
-export function getCollapseDistance(root: HTMLElement): number {
-  const style = getComputedStyle(root);
-  return parseFloat(style.getPropertyValue('--full-h')) - parseFloat(style.getPropertyValue('--compact-h')) || 0;
-}
-
-/**
- * Liga o encolhimento do card à posição de rolagem. Atualiza apenas variáveis CSS
- * (no cabeçalho fixo `root`) a cada quadro, sem re-render do React.
+ * Abre ou fecha o card, sem meio-termo: basta o cabeçalho grudar no topo da tela (1px além do
+ * `sentinel`) para ele fechar por inteiro, e voltar a esse ponto para abrir. A rolagem só decide o
+ * estado; a animação corre sozinha até o fim, em CSS. Sem re-render do React.
  * Deve ser chamado no componente que renderiza `root`: o efeito de um filho roda antes
  * de a ref do pai ser conectada.
  *
- * Com `enabled = false` (celular), o card fica sempre completo: só mede as alturas, sem
- * acompanhar a rolagem (recalcular o layout a cada quadro engasga a rolagem por toque).
+ * Com `enabled = false` (celular), o card fica sempre completo: só mede as alturas.
  */
 export function useScrollCollapse(
   sentinelRef: RefObject<HTMLElement | null>,
@@ -101,24 +91,20 @@ export function useScrollCollapse(
     const compact = compactRef.current;
     if (!root || !full || !compact) return;
 
-    let distance = 1;
     let lastCollapsed: boolean | null = null;
     const update = () => {
       const sentinelTop = sentinelRef.current?.getBoundingClientRect().top ?? 0;
-      const progress = enabled ? Math.min(1, Math.max(0, -sentinelTop / distance)) : 0;
-      root.style.setProperty('--collapse', progress.toFixed(4));
-
-      // Só a camada predominante fica acessível/clicável.
-      const collapsed = progress > 0.5;
-      if (collapsed !== lastCollapsed) {
-        lastCollapsed = collapsed;
-        full.inert = collapsed;
-        compact.inert = !collapsed;
-      }
+      // Meio pixel de folga: com zoom, a posição no topo pode vir como -0,2.
+      const collapsed = enabled && sentinelTop < -0.5;
+      if (collapsed === lastCollapsed) return;
+      lastCollapsed = collapsed;
+      root.style.setProperty('--collapse', collapsed ? '1' : '0');
+      // Só a camada visível fica acessível/clicável.
+      full.inert = collapsed;
+      compact.inert = !collapsed;
     };
 
     const measure = () => {
-      distance = Math.max(1, full.offsetHeight - compact.offsetHeight);
       root.style.setProperty('--full-h', `${full.offsetHeight}px`);
       root.style.setProperty('--compact-h', `${compact.offsetHeight}px`);
       update();
@@ -169,7 +155,7 @@ export function ScoreHeader({ result, fullRef, compactRef }: ScoreHeaderProps) {
         height: `calc(var(--full-h, 0px) - (var(--full-h, 0px) - var(--compact-h, 0px)) * ${progressVar})`,
       }}
     >
-      {/* Camada completa: some e encolhe levemente na primeira metade do trajeto. */}
+      {/* Camada completa: some e encolhe levemente na primeira metade da animação. */}
       <section
         ref={fullRef}
         className="absolute inset-x-0 top-0 p-5 sm:p-6"
@@ -206,7 +192,7 @@ export function ScoreHeader({ result, fullRef, compactRef }: ScoreHeaderProps) {
         )}
       </section>
 
-      {/* Camada compacta: surge na segunda metade do trajeto. */}
+      {/* Camada compacta: surge na segunda metade da animação. */}
       <div
         ref={compactRef}
         className="absolute inset-x-0 top-0 flex items-center gap-3 px-4 py-2.5"
