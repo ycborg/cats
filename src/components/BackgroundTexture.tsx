@@ -1,6 +1,7 @@
 /**
  * Textura de fundo: poucas marcas de arranhão de gato (3 garras finas e curtas), quase
  * imperceptíveis. Ficam atrás de todo o conteúdo, em posições espalhadas pela página.
+ * Os desenhos são da identidade do CATS e não entram na licença do código (ver LICENSE.md).
  */
 
 /** Uma garra: lasca fina e afilada nas pontas (preenchida, não traço). */

@@ -58,8 +58,10 @@ O deploy no GitHub Pages é automático a cada push na branch `main` (`.github/w
 
 Sugestões são muito bem-vindas! Abra uma [Issue](../../issues) descrevendo a ideia ou o problema.
 
-## Direitos autorais
+## Licença
 
-© 2026 ycborg. Todos os direitos reservados.
+[PolyForm Noncommercial 1.0.0](LICENSE.md). Em resumo (vale o texto da licença):
 
-O código está visível para fins de transparência e portfólio. Não é concedida permissão para copiar, modificar, redistribuir ou publicar este projeto, no todo ou em parte, sem autorização por escrito do autor. O nome "CATS", o logotipo e as ilustrações também são de uso exclusivo do autor.
+- Pode usar, estudar, modificar e compartilhar, desde que **sem fins comerciais**.
+- Quem compartilhar uma cópia ou versão modificada precisa manter a licença e o aviso de autoria.
+- O nome "CATS", o logo, a assinatura "ycborg" e as ilustrações (gatos, novelos, patinhas e arranhões) identificam este projeto e não fazem parte da licença: versões derivadas devem usar outro nome e outra identidade visual, e não podem se apresentar como o projeto original.
