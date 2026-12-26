@@ -1,6 +1,9 @@
 import { useId } from 'react';
 
-/** Micro-ilustrações felinas em traço fino — herdam a cor via `currentColor`. */
+/**
+ * Micro-ilustrações felinas em traço fino — herdam a cor via `currentColor`.
+ * Fazem parte da identidade do CATS e não entram na licença do código (ver LICENSE.md).
+ */
 
 interface CatProps {
   className?: string;
